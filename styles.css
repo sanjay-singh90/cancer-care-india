@@ -1,0 +1,22 @@
+/* ============================================================================
+￼ Cancer Care Navigator — Custom Styles
+￼ ============================================================================ */
+html, body {
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+.leaflet-container {
+font-family: 'Inter', system-ui, sans-serif;
+z-index: 10;
+}
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+/* Right-to-left support for Arabic */
+[dir="rtl"] .list-disc {
+padding-left: 0;
+padding-right: 1rem;
+}
