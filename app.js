@@ -304,7 +304,18 @@
         // Hospitals & Questions Controls
         document.getElementById("loadMoreHospitalsBtn")?.addEventListener("click", () => window.CCN.hospitals.loadMoreHospitals());
         document.getElementById("copyQuestionsBtn")?.addEventListener("click", () => {
-            const qs = st.carePlan?.questionsForDoctor || [];
+            const rawQs = st.carePlan?.questionsForDoctor || [];
+            const qs = rawQs
+                .map(q => {
+                    if (typeof q === "string") return q.trim();
+                    if (q && typeof q === "object") {
+                        const txt = q.question || q.text || q.q || q.title ||
+                            Object.values(q).find(v => typeof v === "string" && v.trim());
+                        return txt ? String(txt).trim() : "";
+                    }
+                    return "";
+                })
+                .filter(Boolean);
             if (!qs.length) return;
             copyTextSafe(`Questions for Oncologist (${st.cancerQuery}):\n` + qs.map((q, i) => `${i + 1}. ${q}`).join("\n"));
         });
