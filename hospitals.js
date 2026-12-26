@@ -173,7 +173,6 @@ window.CCN.hospitals = {
                     ? "bg-amber-50 text-amber-800 border-amber-200"
                     : "bg-sky-50 text-sky-800 border-sky-200";
 
-            // Honest default: never falsely claim "Treats Specific Subtype" if unlabeled
             const matchBasis = h.matchBasis || "Treats Primary Cancer Type (Subtype Not Explicitly Listed)";
             const matchBadge = /trial/i.test(matchBasis)
                 ? "bg-indigo-50 text-indigo-800 border-indigo-200"
@@ -346,9 +345,6 @@ window.CCN.hospitals = {
         }
     },
 
-    async loadMoreHospitals(overrideTreatment = "", overrideScope = "") {
-        const st = window.CCN.state;
-        const { getActiveCountryLabel, hospitalOffersTreatment, showToast } = window.CCN.utils;
     async loadMoreHospitals(overrideTreatment = "") {
         const st = window.CCN.state;
         const { getActiveCountryLabel, hospitalOffersTreatment, showToast } = window.CCN.utils;
