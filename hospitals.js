@@ -130,19 +130,15 @@ window.CCN.hospitals = {
                     <p class="text-xs text-slate-500">
                         ${st.selectedTreatmentFilter
                             ? (alreadyCheckedTreatment
-                                ? "This treatment may only be available at specialized international centers or via clinical trials."
-                                : "Run a live check for centers offering this specific treatment, or clear the filter to return to all hospitals for this cancer.")
-                            : 'Switch sector back to "All", try "+ Load More Qualified Hospitals", or expand to Worldwide.'}
+                                ? "This treatment may not be available in the selected region. You can change the Search Scope at the top (e.g., to Worldwide) or check Clinical Trials."
+                                : "Run a live check in your selected Search Scope, or clear the filter to return to all hospitals for this cancer.")
+                            : 'Switch sector back to "All", try "+ Load More Qualified Hospitals", or change your Search Scope above.'}
                     </p>
                     ${st.selectedTreatmentFilter ? `
                     <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                         ${!alreadyCheckedTreatment ? `
                         <button id="emptySearchTreatmentBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
-                            Search Live in ${escapeHtml(regionLabel)} for This Treatment &rarr;
-                        </button>` : ""}
-                        ${st.scope !== "World" ? `
-                        <button id="emptySearchWorldTreatmentBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
-                            &#127760; Search Worldwide for This Treatment &rarr;
+                            Search Hospitals Offering This (${escapeHtml(regionLabel)}) &rarr;
                         </button>` : ""}
                         <button id="emptyClearTreatmentBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
                             Clear Treatment Filter (Back to Case Hospitals)
@@ -151,9 +147,6 @@ window.CCN.hospitals = {
                 </div>`;
             document.getElementById("emptySearchTreatmentBtn")?.addEventListener("click", () => {
                 this.loadMoreHospitals(st.selectedTreatmentFilter);
-            });
-            document.getElementById("emptySearchWorldTreatmentBtn")?.addEventListener("click", () => {
-                this.loadMoreHospitals(st.selectedTreatmentFilter, "World");
             });
             document.getElementById("emptyClearTreatmentBtn")?.addEventListener("click", () => {
                 st.selectedTreatmentFilter = "";
@@ -356,13 +349,16 @@ window.CCN.hospitals = {
     async loadMoreHospitals(overrideTreatment = "", overrideScope = "") {
         const st = window.CCN.state;
         const { getActiveCountryLabel, hospitalOffersTreatment, showToast } = window.CCN.utils;
+    async loadMoreHospitals(overrideTreatment = "") {
+        const st = window.CCN.state;
+        const { getActiveCountryLabel, hospitalOffersTreatment, showToast } = window.CCN.utils;
         const btn = document.getElementById("loadMoreHospitalsBtn");
         const statusEl = document.getElementById("loadMoreStatus");
         const targetTreatment = typeof overrideTreatment === "string" && overrideTreatment.trim()
             ? overrideTreatment.trim()
             : st.treatmentQuery;
-        const effectiveScope = overrideScope || st.scope;
-        const effectiveCountry = effectiveScope === "World" ? "Worldwide" : getActiveCountryLabel();
+        const effectiveScope = st.scope;
+        const effectiveCountry = getActiveCountryLabel();
 
         if (btn) {
             btn.disabled = true;
@@ -410,10 +406,7 @@ window.CCN.hospitals = {
             });
 
             if (targetTreatment) {
-                if (effectiveScope === "World" && validToAdd.length > 0) {
-                    st.scope = "World";
-                }
-                st.treatmentSearchCheckedKey = `${targetTreatment}|${st.scope}|${getActiveCountryLabel()}`;
+                st.treatmentSearchCheckedKey = `${targetTreatment}|${st.scope}|${effectiveCountry}`;
             }
 
             if (validToAdd.length > 0) {
