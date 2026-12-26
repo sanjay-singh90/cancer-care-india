@@ -77,8 +77,20 @@ window.CCN.treatmentsTrials = {
                 </div>`).join("")
             : `<p class="text-xs text-slate-500">Ask your oncologist about pathology review &amp; molecular biomarker profiling.</p>`;
 
-        document.getElementById("questionsList").innerHTML = questions.length
-            ? questions.map(q => `<li>${escapeHtml(q)}</li>`).join("")
+        const cleanQuestions = questions
+            .map(q => {
+                if (typeof q === "string") return q.trim();
+                if (q && typeof q === "object") {
+                    const txt = q.question || q.text || q.q || q.title ||
+                        Object.values(q).find(v => typeof v === "string" && v.trim());
+                    return txt ? String(txt).trim() : "";
+                }
+                return "";
+            })
+            .filter(Boolean);
+
+        document.getElementById("questionsList").innerHTML = cleanQuestions.length
+            ? cleanQuestions.map(q => `<li>${escapeHtml(q)}</li>`).join("")
             : `<li>What is the exact stage and biomarker profile of this cancer?</li>`;
     },
 
